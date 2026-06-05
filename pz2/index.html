@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <title>ПЗ2</title>
+</head>
+<body>
+    <h1>Практичне заняття 2</h1>
+
+    <h2>Випадкова цитата</h2>
+    <p id="quote"></p>
+
+    <h2>Візуалізатор JSON</h2>
+    <input type="file" id="json-file" accept=".json">
+    <div id="json-output"></div>
+
+    <script>
+        fetch("quotes.json")
+            .then(function(response) {
+                return response.text();
+            })
+            .then(function(text) {
+                var data = JSON.parse(text);
+                var index = Math.floor(Math.random() * data.quotes.length);
+                var quote = data.quotes[index];
+
+                document.getElementById("quote").textContent = quote.text + " — " + quote.author;
+            });
+
+        function createJsonTable(data) {
+            var table = document.createElement("table");
+            var tbody = document.createElement("tbody");
+
+            for (var key in data) {
+                var row = document.createElement("tr");
+                var keyCell = document.createElement("td");
+                var valueCell = document.createElement("td");
+
+                keyCell.textContent = key;
+
+                if (typeof data[key] === "object" && data[key] !== null) {
+                    valueCell.appendChild(createJsonTable(data[key]));
+                } else {
+                    valueCell.textContent = data[key];
+                }
+
+                row.appendChild(keyCell);
+                row.appendChild(valueCell);
+                tbody.appendChild(row);
+            }
+
+            table.appendChild(tbody);
+            return table;
+        }
+
+        document.getElementById("json-file").addEventListener("change", function(event) {
+            var file = event.target.files[0];
+            var reader = new FileReader();
+
+            reader.onload = function() {
+                var data = JSON.parse(reader.result);
+                var output = document.getElementById("json-output");
+
+                output.innerHTML = "";
+                output.appendChild(createJsonTable(data));
+            };
+
+            reader.readAsText(file);
+        });
+    </script>
+</body>
+</html>
